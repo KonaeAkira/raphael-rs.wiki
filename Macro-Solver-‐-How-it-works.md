@@ -18,7 +18,7 @@ What the user sees as the "Macro Solver" is actually a collection of 3 different
 
 ### Macro Solver
 
-#### Search space definition
+#### Search space
 
 The entire search space can be thought of as a directed graph, where:
 * Each node represents a simulation state and each simulation state is represented by exactly one node.

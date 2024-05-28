@@ -63,7 +63,7 @@ for state in search_queue.pop():
     if quality_upper_bound(state) <= best_quality:
         continue
     if state.quality > best_quality:
-        best_quality = state.quality
+        best_quality := state.quality
     // push all children into the queue
 ```
 

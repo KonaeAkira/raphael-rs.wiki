@@ -13,8 +13,8 @@ Given a configuration (recipe, crafter stats), we want to find a crafting macro 
 
 What the user sees as the "Macro Solver" is actually a collection of 3 different solvers:
 * Macro Solver (entry point, main search loop)
-* Finish Solver (used for automatic branch pruning)
-* Upper-bound Solver (used for automatic branch pruning)
+* Finish Solver (used for automatic branch pruning): Given a state, calculates if it is possible to get Progress to 100% from that state.
+* Upper-bound Solver (used for automatic branch pruning): Given a state, gives an upper-bound on the maximum Quality achievable from that state while also getting Progress to 100%.
 
 ### Macro Solver
 
@@ -41,4 +41,37 @@ De-duplicating states (only processing states that we have never seen before) he
 >
 > Assuming 5000 Progress, 10000 Quality, 70 Durability, and 600 CP (which is very realistic for late-game crafts), the number of search states is just way too high.
 
-#### Guided search
+#### Branch pruning & Guided search
+
+When confronted with a gigantic search space it is always a good idea to do some sort of branch pruning.
+In our case, we avoid visiting states that we know for sure don't lead to the optimal solution.
+This is where the other solvers come into play:
+
+* Don't visit states where it is impossible to get Progress to 100%. (Finish Solver)
+* Don't visit states whose Quality upper-bound is less than the current best Quality. (Finish Solver + Upper-bound Solver)
+
+  * The best Quality is initially 0.
+  * For each state visited, if it is possible to get Progress to 100%, we update the best Quality with the current Quality.
+
+In summary, the branch pruning logic looks something like this:
+
+```
+best_quality := 0
+for state in search_queue.pop():
+    if not can_finish(state):
+        continue
+    if quality_upper_bound(state) <= best_quality:
+        continue
+    if state.quality > best_quality:
+        best_quality = state.quality
+    // push all children into the queue
+```
+
+The effectiveness of the Quality upper-bound pruning relies heavily on two things:
+
+* The tightness of the upper-bound. (Covered in the section about the Upper-bound Solver)
+* The tightness of the lower-bound, i.e. the current best solution.
+
+To improve the lower-bound, we want to find a "good" solutions quickly. To this end, the Macro Solver uses a modified A* search:
+
+* Instead of a min-heap for the search queue, we use a max-heap where each node/state is weighted by its Quality upper-bound.

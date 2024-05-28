@@ -18,7 +18,9 @@ What the user sees as the "Macro Solver" is actually a collection of 3 different
 
 ### Macro Solver
 
-#### Search space definition
+#### Search space
+
+**Definition**
 
 The entire search space can be thought of as a directed graph, where:
 * Each node represents a simulation state and each simulation state is represented by exactly one node.
@@ -26,7 +28,7 @@ The entire search space can be thought of as a directed graph, where:
 
 Because we assume that the condition is always Normal, the graph is actually acyclic.
 
-#### Search space explosion
+**Search space explosion**
 
 At the time of writing, there are ~27 actions that are relevant for crafting macros. With endgame crafting rotations easily requiring 20+ steps, the search space quickly grows out of control.
 

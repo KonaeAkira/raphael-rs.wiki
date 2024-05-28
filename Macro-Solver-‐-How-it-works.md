@@ -75,3 +75,33 @@ The effectiveness of the Quality upper-bound pruning relies heavily on two thing
 To improve the lower-bound, we want to find a "good" solutions quickly. To this end, the Macro Solver uses a modified A* search:
 
 * Instead of a min-heap for the search queue, we use a max-heap where each node/state is weighted by its Quality upper-bound.
+
+### Finish Solver
+
+> Given a state, is it possible finish (max out Progress) on that state?
+
+#### Search space
+
+Because the Finish Solver only cares about maxing out Progress, it can discard a lot of irrelevant information from a state.
+The reduced state only has to store the following information:
+
+* Main parameters: `Progress`, `Durability`, `CP`
+* Effects: `Manipulation`, `Waste Not`, `Veneration`, `Muscle Memory`
+* Last Action (needed for combos)
+
+The search space in this case is much, much smaller than the full search space of the macro solver, but it is still a bit large.
+
+#### Dynamic programming
+
+We can further reduce the search space by converting this problem into a dynamic programming (DP) problem.
+If we move `Progress` out of the state and make it the maximization goal, the problem becomes
+
+> Given a state, what is the maximum Progress that one can squeeze out of that state?
+
+DP state:
+
+* Main parameters: `Durability`, `CP` (8400 possible combinations, assuming 70 Durability and 600 CP)
+* Effects: `Manipulation`, `Waste Not`, `Veneration`, `Muscle Memory` (2430 possible combinations)
+* Last Action (needed for combos) (3 possible values, since we use the same value to represent all non-combo actions)
+
+Because of the small search space, the problem is now easily solvable without any further optimization.

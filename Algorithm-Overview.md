@@ -1,5 +1,3 @@
-# A closer look into Raphael's algorithm
-
 [Raphael XIV](https://github.com/KonaeAkira/raphael-rs) is a crafting macro generator for the online game Final Fantasy XIV.
 
 I will assume that you are familiar with FFXIV's crafting mechanics and that you heave at least a basic understanding of algorithms and data structures. I will _not_ be explaining how non-default Raphael configurations work (e.g. 100% reliability, specialist actions). The focus will be entirely on the default solve configuration. I will skip things that I do not consider to be part of the "core" algorithm, including but not limited to parallelization and SIMD.
@@ -17,10 +15,10 @@ Given a recipe and the stats of the crafting job, we want to find the most optim
 
 **Example:** Consider the following macro results for the _Rarefied Tacos de Carne Asada_ (6600 Progress, 12000 Quality) recipe:
 
-- 6700 Progress, 15000 Quality, 30 Steps, 75 Seconds (not optimal)
-- 6600 Progress, 12050 Quality, 20 Steps, 55 Seconds **(most optimal)**
-- 6600 Progress, 12100 Quality, 20 Steps, 56 Seconds (not optimal)
-- 5000 Progress, 12000 Quality, 19 Steps, 53 Seconds (not optimal)
+- 6700 Progress, 15000 Quality, 30 Steps, 75 Seconds
+- 6600 Progress, 12050 Quality, 20 Steps, 55 Seconds **(optimal)**
+- 6600 Progress, 12100 Quality, 20 Steps, 56 Seconds
+- 5000 Progress, 12000 Quality, 19 Steps, 53 Seconds
 
 ## Analyzing the problem
 
@@ -185,3 +183,17 @@ A different approach would be to treat each node as a point in $k$-dimensional s
 Raphael gives up on finding an exact Pareto-front and instead relies on an approximate Pareto-front for branch pruning. Nodes are divided into different "buckets", and Pareto-dominance checking only happens within the same bucket. As a result, a node is either reported as "definitely Pareto-dominated" or "maybe Pareto-optimal".
 
 Pareto-dominance checking within a bucket is done using linear scan, and the bucket selection criteria is tuned in a way to balance the size of each bucket and the number of false negatives that happen because nodes are spread across too many buckets.
+
+## Effectiveness of branch pruning strategies
+
+Because CP acts like a "currency" for the synthesis (more CP means you can use more actions), looking at the number of processed nodes at increasing amounts of CP gives an idea of how effective a branch pruning strategy is. Let's look at the number of processed nodes for the _Rarefied Tacos de Carne Asada_ recipe at 4900 craftsmanship and 4800 control on a level 100 job:
+
+![](https://i.imgur.com/MhHIYVP.png)
+
+**Key points:**
+
+- With no branch pruning, the number of nodes grows very quickly, already reaching ~45M nodes at 75 CP.
+- For this recipe, at least 560 CP is required to maximize Quality.
+- The `QualityUbSolver` does a good job of keeping the number of processed nodes low, but as expected, fails spectacularly once there is more than enough CP available to maximize Quality.
+- Each branch pruning strategy (except for `StepLbSolver`) significantly reduces the number of nodes as soon as it is applied. The `StepLbSolver` strategy has no effect when there is not enough CP to maximize Quality. The `StepLbSolver` strategy even gets better the more CP is available.
+

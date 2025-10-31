@@ -1,8 +1,11 @@
 [Raphael XIV](https://github.com/KonaeAkira/raphael-rs) is a crafting macro generator for the online game Final Fantasy XIV.
 
-This document assumes that you are already familiar with FFXIV's crafting mechanics, dynamic programming, and best-first search on a directed acyclic graph. The goal of this document is to give a high-level overview of the algorithms Raphael uses to find a solution, focusing only on the default solver configuration. Non-default configurations (e.g. 100% reliability, specialist actions, etc.) and low-level optimizations (parallelism, SIMD, etc.) will not be mentioned.
+This document assumes that you are already familiar with FFXIV's crafting mechanics, dynamic programming, and best-first search on a directed acyclic graph. The goal of this document is to give a high-level overview of the algorithms Raphael uses to find a solution, focusing only on the default solver configuration.
 
-This document reflects the state of Raphael version 0.25.0.
+Non-default configurations (e.g. 100% reliability, specialist actions, etc.) and low-level optimizations (parallelism, SIMD, etc.) will not be mentioned.
+
+> [!NOTE]
+> This document reflects the state of Raphael version 0.25.0.
 
 ## Problem statement
 

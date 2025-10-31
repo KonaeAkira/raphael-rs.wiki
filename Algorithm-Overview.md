@@ -195,5 +195,5 @@ Because CP acts like a "currency" for the synthesis (more CP means you can use m
 - With no branch pruning, the number of nodes grows very quickly, already reaching ~45M nodes at 75 CP.
 - For this recipe, at least 560 CP is required to maximize Quality.
 - The `QualityUbSolver` does a good job of keeping the number of processed nodes low, but as expected, fails spectacularly once there is more than enough CP available to maximize Quality.
-- Each branch pruning strategy (except for `StepLbSolver`) significantly reduces the number of nodes as soon as it is applied. The `StepLbSolver` strategy has no effect when there is not enough CP to maximize Quality. The `StepLbSolver` strategy even gets better the more CP is available.
+- Each branch pruning strategy (except for `StepLbSolver`) significantly reduces the number of nodes as soon as it is applied. The `StepLbSolver` strategy has no effect when there is not enough CP to maximize Quality. It also gets better the more CP is available and plateaus once more CP has no effect on the number of macro steps.
 

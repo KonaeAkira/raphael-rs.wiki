@@ -1,24 +1,17 @@
 [Raphael XIV](https://github.com/KonaeAkira/raphael-rs) is a crafting macro generator for the online game Final Fantasy XIV.
 
-I will assume that you are familiar with FFXIV's crafting mechanics and that you heave at least a basic understanding of algorithms and data structures. I will _not_ be explaining how non-default Raphael configurations work (e.g. 100% reliability, specialist actions). The focus will be entirely on the default solve configuration. I will skip things that I do not consider to be part of the "core" algorithm, including but not limited to parallelization and SIMD.
+This document assumes that you are already familiar with FFXIV's crafting mechanics, dynamic programming, and best-first search on a directed acyclic graph. The goal of this document is to give a high-level overview of the algorithms Raphael uses to find a solution, focusing only on the default solver configuration. Non-default configurations (e.g. 100% reliability, specialist actions, etc.) and low-level optimizations (parallelism, SIMD, etc.) will not be mentioned.
 
-This document reflects the state of Raphael version 0.24.0.
+This document reflects the state of Raphael version 0.25.0.
 
 ## Problem statement
 
-Given a recipe and the stats of the crafting job, we want to find the most optimal crafting macro. The most optimal macro means:
+Given a recipe and the stats of the crafting job, we want to find the most "optimal" crafting macro. Different people may have different definitions for what makes a macro "optimal", but for Raphael, the optimal macro means (in order of importance):
 
 1. The synthesis is finished successfully.
-2. The achieved Quality is maximized (Quality above the maximum Quality of the recipe is not counted).
-3. Then, the number of macro steps is minimized.
-4. Finally, the duration of the macro is minimized. 
-
-**Example:** Consider the following macro results for the _Rarefied Tacos de Carne Asada_ (6600 Progress, 12000 Quality) recipe:
-
-- 6700 Progress, 15000 Quality, 30 Steps, 75 Seconds
-- 6600 Progress, 12050 Quality, 20 Steps, 55 Seconds **(optimal)**
-- 6600 Progress, 12100 Quality, 20 Steps, 56 Seconds
-- 5000 Progress, 12000 Quality, 19 Steps, 53 Seconds
+2. The final Quality is maximized (not counting any Quality above the maximum Quality of the recipe).
+3. The number of macro steps is minimized.
+4. The macro duration is minimized. 
 
 ## Analyzing the problem
 
@@ -34,13 +27,17 @@ S2 --> S6
 
 Each node of the graph encodes a possible state in the crafting simulator (current progress, current quality, active effects, etc.). Each edge of the graph represents an crafting action that can be used on a state to get to a different state.
 
-Each possible crafting action sequence is a path in the graph starting from the root node. We want to find a macro that finishes the synthesis, so candidate solutions are paths from the root node to some terminal node. To find the most optimal macro, we need to find the shortest path to the terminal node with the highest value.
+
+> [!NOTE]  
+> From this point on, the terms "node" and "state" may be used interchangeably.
+
+Each possible crafting action sequence is a path in the graph starting from the root node (the initial state). We want to find a macro that finishes the synthesis, so candidate solutions are paths from the root node to some terminal node. To find the optimal macro, we need to find the shortest path to the terminal node with the highest value.
 
 ### Graph size
 
 Of course, just blindly exploring all possible routes in the graph is not feasible because there are simply too many possible nodes and edges.
 
-As an example, consider the recipe for _Rarefied Tacos de Carne Asada_ for a crafting job with reasonable 600 CP. Let's list all the attributes stored in a state and their value ranges:
+As an example, consider the _Rarefied Tacos de Carne Asada_ recipe with 600 CP. Let's list all the attributes stored in a state and their value ranges:
 
 - Base attributes:
 	- Progress: [0-6600]
@@ -58,11 +55,11 @@ As an example, consider the recipe for _Rarefied Tacos de Carne Asada_ for a cra
 	- Trained Perfection: [Unused / Active / Used]
 	- Combo: [None / SynthesisBegin / BasicTouch / StandardTouch]
 
-Not all possible combinations of values are valid, but it's not hard to see that there are still too many unique nodes to store on any conventional computer.
+Not all possible combinations of values are valid, but it's not hard to see that there are still too many unique states to store on any conventional computer.
 
 ### Branch pruning
 
-We need to be able to find the most optimal path without having to check all possible nodes. In other words, we have to be able to identify early on if a path is worth taking or not. If we can prove for some state _S_ that the optimal path does not go through _S_, we are able to skip the entire sub-graph of _S_. This is called branch pruning. Raphael uses multiple branch pruning strategies together to reduce the number of nodes it has to visit to a reasonable number.
+We need to be able to find the optimal path without having to check all possible nodes. In other words, we have to be able to identify early on if a path is worth taking or not. If we can prove for some state _S_ that the optimal path does not go through _S_, we are able to skip the entire sub-graph of _S_. This is called branch pruning. Raphael uses multiple branch pruning strategies together to reduce the number of nodes it has to visit to a reasonable number.
 
 ### Best-first-search
 

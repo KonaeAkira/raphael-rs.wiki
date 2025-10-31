@@ -186,7 +186,7 @@ Pareto-dominance checking within a bucket is done using linear scan, and the buc
 
 ## Effectiveness of branch pruning strategies
 
-Because CP acts like a "currency" for the synthesis (more CP means you can use more actions), looking at the number of processed nodes at increasing amounts of CP gives an idea of how effective a branch pruning strategy is. Let's look at the number of processed nodes for the _Rarefied Tacos de Carne Asada_ recipe at 4900 craftsmanship and 4800 control on a level 100 job:
+Because CP acts like a "currency" for the synthesis (more CP means you can use more actions, which means a bigger state space), looking at the number of processed nodes at increasing amounts of CP gives an idea of how effective a branch pruning strategy is. Let's look at the number of processed nodes for the _Rarefied Tacos de Carne Asada_ recipe at 4900 craftsmanship and 4800 control on a level 100 job:
 
 ![](https://i.imgur.com/MhHIYVP.png)
 

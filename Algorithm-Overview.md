@@ -106,13 +106,14 @@ Now we just need to do some simple dynamic programming to map each state _S_ to 
 
 ### Strategy overview
 
-For each state, find an upper bound on the final Quality that can be reached from that state, and avoid states whose Quality upper bound is less than the current best solution.
+For each state, find an upper bound on the final Quality that can be reached from that state, and avoid states whose Quality upper bound is less than the Quality of the current best solution.
 
 This branch pruning strategy is implemented as the `QualityUbSolver`.
 
 Ideally, we want to know _exactly_ how much Quality can be achieved starting from some state, but that would require us to solve the original problem. Instead, the `QualityUbSolver` sacrifices accuracy for a smaller problem state.
 
-**Note:** Sacrificing accuracy does not mean sacrificing correctness. The values returned from `QualityUbSolver` must still be an upper bound. Never ever should the `QualityUbSolver` return a value that is less than the actual maximum possible Quality reachable from a state, as that would lead to a potentially optimal solution being discarded.
+> [!NOTE]
+> Sacrificing accuracy does not mean sacrificing correctness. The values returned from `QualityUbSolver` must still be an upper bound. Never ever should the `QualityUbSolver` return a value that is less than the actual maximum possible Quality reachable from a state, as that would lead to a potentially optimal solution being discarded.
 
 ### Shrinking the state space
 
@@ -135,7 +136,7 @@ Instead, for each state, we need to keep a list of all Pareto-optimal pairs of P
 
 ### Strategy overview
 
-Assume that the maximum Progress and Quality of a recipe can always be reached. For each state, calculate a lower bound on the number of steps required to reach max Progress and Quality, and discard states whose lower bound is larger than the current best solution.
+Assume that the maximum Progress and Quality of a recipe can always be reached. For each state, calculate a lower bound on the number of steps required to reach max Progress and Quality, and discard states whose step lower bound is larger than the number of steps of the current best solution.
 
 This branch pruning strategy is implemented as the `StepLbSolver`.
 
